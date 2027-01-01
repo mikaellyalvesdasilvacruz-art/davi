@@ -1318,16 +1318,16 @@ function corpoAdulto(quem,colorida=true){
  const el=(x,y,rx,ry=rx)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
  const mae=quem==='mae',pele=mae?'#d9a07a':'#c98d66';
  let t='';
- if(mae)t+=g('#7a5636',el(74,58,11,22)+el(50,14,16,10));
+ if(mae)t+=g('#24150f',d('M22 45Q18 8 50 8T78 45L82 118H62L50 60 38 118H18Z'));
  t+=g(pele,d('M30 80Q14 110 16 152h9q2-34 15-56ZM70 80q16 30 14 72h-9q-2-34-15-56Z'));
  if(mae)t+=g(pele,d('M36 232h11v14H36ZM53 232h11v14H53Z'))+g('#d11f3a',d('M34 72h32l10 16-9 8-2 30 13 110H22l13-110-2-30-9-8Z'));
  else t+=g('#b98d5c',d('M33 140h34l3 106H53l-3-70-3 70H30Z'))+g('#7c1d33',d('M34 72h32l14 14-1 62h-9l-3-46v40H33v-40l-3 46h-9l-1-62Z'))+g('#4a2f22',d('M33 136h34v8H33Z'));
  t+=g(mae?'#c9a47a':'#f4f4f4',el(40,249,11,5)+el(60,249,11,5));
  t+=g(pele,d('M44 62h12v16H44Z')+el(50,40,23,27));
- t+=mae?g('#7a5636',d('M27 40Q24 11 50 11T73 40Q66 22 50 21Q34 22 27 40Z'))
+ t+=mae?g('#24150f',d('M26 44Q22 10 52 11Q79 13 75 46Q68 22 48 20Q40 34 26 44Z'))
        :g('#1a1210',d('M27 34Q24 8 50 10Q76 8 73 34Q68 18 50 20Q32 18 27 34Z')+[35,44,53,62].map(x=>el(x,14,6)).join(''));
  t+=`<g style="pointer-events:none" stroke="none"><g fill="#2b1a12">${el(41,40,3,3.5)}${el(59,40,3,3.5)}</g><path d="M40 52q10 9 20 0" fill="none" stroke="${mae?'#a8324a':'#6b2a22'}" stroke-width="3" stroke-linecap="round"/>
-  ${mae?'<g fill="none" stroke="#b8923a" stroke-width="1.6"><rect x="31" y="33" width="17" height="14" rx="5"/><rect x="52" y="33" width="17" height="14" rx="5"/><path d="M48 38h4"/></g>':''}</g>`;
+</g>`;
  return t;
 }
 // os três juntos, num quadro de 300 x 300
