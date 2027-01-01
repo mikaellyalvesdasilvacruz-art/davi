@@ -111,6 +111,19 @@ main{padding-bottom:80px}
 .controles{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px;touch-action:none}
 .controles button{min-height:84px;font-size:2.2rem;touch-action:none;-webkit-user-select:none}
 .controles button:last-child{background:#4cbb5f}
+.bi{width:1em;height:1em;vertical-align:middle}.cena .fundo .bi{width:9rem;height:9rem}
+#espelho .boneca{width:190px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.chips button{padding:8px 12px;font-size:1rem}
+.mesa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mesa button{aspect-ratio:1;padding:0;font-size:1.05rem}
+.mesa button.achada{background:#d6f5df}
+.pistas{list-style:none;margin-bottom:10px;font-size:1.05rem;line-height:1.7}.usa{display:block;font-size:1.2rem}
+.gosma{display:block;width:62%;height:68%;border-radius:46% 54% 50% 50%}
+.menu{grid-template-columns:repeat(3,1fr)}.menu .g{font-size:2.6rem}
+.modelo-palavra{font-size:1.6rem;font-weight:800;color:#b9a8cc;letter-spacing:6px}
+.retrato{padding:6px}.retrato img{width:100%;border-radius:12px;display:block}
+.grande{width:100%;border-radius:16px}img.modelo{display:block;width:120px;height:120px}
+.botao-foto{display:block;border-radius:18px;padding:14px;font-weight:700;cursor:pointer}
+.mesa img{width:100%;height:100%;border-radius:12px;display:block}
 .paleta{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
 .paleta button{min-height:44px;padding:0;border:2px solid #0002}
 .sel{outline:4px solid var(--rosa)}
@@ -130,6 +143,17 @@ let dados={nome:'',estrelas:0,bolos:0,mudo:false};
 try{Object.assign(dados,JSON.parse(localStorage.getItem(CHAVE)||'{}'))}catch(e){}
 const salvar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(dados))}catch(e){}};
 
+const VISITANTES=[
+ {e:'🦁',n:'Leão Goleiro',f:'Depois do jogo quero um bolo!',min:0},
+ {e:'🐵',n:'Macaco Skatista',f:'Hoje é meu aniversário!',min:0},
+ {e:'🐯',n:'Tigre Piloto',f:'Ganhei a corrida, vamos comemorar!',min:5},
+ {e:'🐉',n:'Dragão Faísca',f:'Prometo não assoprar fogo no bolo!',min:12},
+ {e:'🤖',n:'Robô Bip',f:'Bip bip! Quero um bolo de herói!',min:22},
+ {e:'🦖',n:'Dino Rex',f:'Faça um bolo gigante!',min:35}];
+const INGREDIENTES=[['🥚','ovos'],['🍓','morangos'],['🥛','copos de leite'],['🌾','xícaras de farinha'],['🍫','chocolates'],['🍌','bananas'],['🥕','cenouras'],['🧈','potes de manteiga']];
+const PALAVRAS=[['🍓','MO-RAN-GO'],['🍌','BA-NA-NA'],['🍫','CHO-CO-LA-TE'],['🥛','LEI-TE'],['🥚','O-VO'],['🍒','CE-RE-JA'],['🥕','CE-NOU-RA'],['🍇','U-VA'],['🎂','BO-LO'],['🍬','DO-CE'],['👑','CO-RO-A'],['🏰','CAS-TE-LO'],['🧈','MAN-TEI-GA'],['🍰','FA-TI-A'],['🍍','A-BA-CA-XI'],['🍉','ME-LAN-CI-A']];
+const ENFEITES=[['⚽',0],['🏎️',0],['⭐',0],['🚀',0],['🍫',0],['🕯️',0],['⚡',3],['🏆',7],['🦖',11],['🛹',16],['🎈',24],['👑',42]];
+
 // O Davi desenhado; o herói Davi Relâmpago é ele de uniforme
 const MALU=(()=>{
  const el=(x,y,rx,ry=rx)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`,d=a=>`<path d="${a}"/>`,g=(cor,f)=>[cor,f];
@@ -146,7 +170,20 @@ const MALU=(()=>{
  ];
 })();
 const ROSTO='<g style="pointer-events:none" stroke="none"><g fill="#2b1a12"><ellipse cx="128" cy="128" rx="7" ry="9"/><ellipse cx="172" cy="128" rx="7" ry="9"/></g><g fill="#fff"><circle cx="131" cy="125" r="2.5"/><circle cx="175" cy="125" r="2.5"/></g><g fill="none" stroke="#2b1a12" stroke-width="3" stroke-linecap="round"><path d="M116 112q12-8 24-1M160 111q12-7 24 1M146 146q4 4 8 0"/></g><path d="M126 160q24 28 48 0q-24 8-48 0Z" fill="#fff" stroke="#b8456b" stroke-width="3" stroke-linejoin="round"/><g fill="#ff7d9c" opacity=".45"><circle cx="111" cy="150" r="9"/><circle cx="189" cy="150" r="9"/></g></g>';
-const corpoMalu=colorida=>MALU.map(([cor,f])=>`<g${colorida?` fill="${cor}"`:''}>${f}</g>`).join('')+ROSTO;
+const VISUAL={camisa:['#ffffff','#1f7ae0','#16a36a','#ffd633','#e53950','#222b45'],calca:['#2f5f9e','#222b45','#8a6a48','#16a36a','#e53950'],
+ sapato:['#222b45','#ffffff','#e53950','#ffd633'],cabelo:['#b8864e','#3a2218','#e0b45c','#3fbfd8','#e53950'],
+ enfeite:['Nada','🧢','👑','🎧','🎩'],oculos:['Sem óculos','Redondo','Escuro'],pintura:['Nada','⚽','⚡','⭐','🦁','🌈']};
+const visual=()=>Object.assign({camisa:0,calca:0,sapato:0,cabelo:0,enfeite:0,oculos:0,pintura:0},dados.visual);
+function extras(){
+ const v=visual();let t='';
+ if(v.oculos===1)t+='<g fill="none" stroke="#0f4c9c" stroke-width="4"><circle cx="128" cy="127" r="17"/><circle cx="172" cy="127" r="17"/><path d="M145 127h10"/></g>';
+ if(v.oculos===2)t+='<g fill="#111"><rect x="108" y="116" width="38" height="22" rx="9"/><rect x="154" y="116" width="38" height="22" rx="9"/><path d="M144 122h12v4h-12z"/></g>';
+ if(v.pintura)t+=`<text x="192" y="163" font-size="24" text-anchor="middle">${VISUAL.pintura[v.pintura]}</text>`;
+ if(v.enfeite)t+=`<text x="150" y="${v.enfeite===3?112:62}" font-size="${v.enfeite===3?96:54}" text-anchor="middle">${VISUAL.enfeite[v.enfeite]}</text>`;
+ return `<g style="pointer-events:none" stroke="none">${t}</g>`;
+}
+const corpoMalu=colorida=>{const v=visual(),c={2:VISUAL.calca[v.calca],3:VISUAL.camisa[v.camisa],5:VISUAL.sapato[v.sapato],8:VISUAL.cabelo[v.cabelo]};
+ return MALU.map(([cor,f],i)=>`<g${colorida?` fill="${c[i]||cor}"`:''}>${f}</g>`).join('')+ROSTO+extras()};
 const boneca=()=>`<svg class="boneca pula" viewBox="50 10 200 400" role="img" aria-label="Davi">${corpoMalu(true)}</svg>`;
 const heroi=(classe='')=>`<svg class="boneca ${classe}" viewBox="50 10 200 400" role="img" aria-label="Davi Relâmpago">
  <path d="M112 206Q60 300 62 372q40-22 60 4l28-40 28 40q20-26 60-4Q236 300 188 206Z" fill="#ff8a1f"/>
@@ -228,10 +265,11 @@ function inicio(){
  pedido=null;
  if(!dados.nome){dados.nome='Davi';salvar()}
  const JOGOS=[['🌟','Salto das Estrelas',saltos],['👨‍🍳','Cozinha',cozinha],['🏎️','Corrida',corrida],['🚲','Bicicleta',bicicleta],['🛹','Skate',skate],['⚽','Futebol',futebol],['⚡','Herói',resgate],['7️⃣','Camisa 7',camisa7],
+  ['👨‍👩‍👧','Minha família',familia],['🧁','Confeitaria',confeitaria],['👕','Meu visual',vestir],['🃏','Memória',memoria],['🕵️','Detetive',detetive],['🔠','Palavras',palavras],['🧪','Slime',slime],
   ['🎨','Ateliê',atelie],['🧩','Quebra-cabeça',quebra],['👨‍⚕️','Profissões',profissoes],['📚','Escolinha',escolinha],['🐶','Meu Bichinho',bichinho],['🎵','Música',musica]];
  mostrar(`Olá, ${dados.nome}! Onde vamos brincar?`,`
   ${boneca()}<h1 id="titulo"></h1><h2>Onde vamos brincar?</h2>
-  <div class="grade">${JOGOS.map(([e,n],i)=>`<button data-j="${i}"><span class="g">${e}</span><span class="p">${n}</span></button>`).join('')}</div>
+  <div class="grade menu">${JOGOS.map(([e,n],i)=>`<button data-j="${i}"><span class="g">${e}</span><span class="p">${n}</span></button>`).join('')}</div>
   <p style="margin-top:12px"><button id="voz">🗣️ Escolher a voz</button></p>`);
  $('#titulo').textContent=dados.nome;
  tela.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{tom([659]);JOGOS[b.dataset.j][2]()});
@@ -324,14 +362,18 @@ const ganharEstrela=()=>{dados.estrelas++;salvar();$('#placar').textContent=`⭐
 const aviso=(msg,cor='var(--verde)')=>{const a=$('.aviso');a.style.color=cor;a.textContent=msg;dizer([[msg]])};
 
 // Meu bichinho
-const BICHOS=[['🐶','Cachorrinho'],['🐱','Gatinha'],['🐰','Coelho'],['🐹','Hamster']];
+const BICHOS=[['🐶','Cachorrinho'],['🐱','Gatinha'],['🐰','Coelho'],['🐹','Hamster'],['🦉','Coruja'],['🦚','Pavão'],['🦜','Papagaio'],['<svg class="bi" viewBox="0 0 100 100"><ellipse cx="46" cy="62" rx="24" ry="30" fill="#1d1d24"/><circle cx="48" cy="34" r="20" fill="#1d1d24"/><ellipse cx="48" cy="46" rx="14" ry="16" fill="#fff"/><path d="M58 22Q100 18 96 52Q82 38 58 42Z" fill="#ff9a1f"/><path d="M84 30q14 6 12 22q-6-8-14-11Z" fill="#d6263f"/><circle cx="52" cy="30" r="6" fill="#3fbfd8"/><circle cx="52" cy="30" r="3" fill="#111"/><path d="M32 86l-8 12h14l6-10Z" fill="#d6263f"/><path d="M40 92v8M54 92v8" stroke="#3d6fe0" stroke-width="5"/></svg>','Tucano']];
 const CUIDADOS=[['🥣','Comida'],['🫧','Limpeza'],['⚽','Brincar'],['😴','Dormir']];
 // uma lição para cada cuidado, na ordem dos bichos
 const LICOES=[
  ['Cachorro come ração. Chocolate faz muito mal para ele!','Banho de cachorro é com xampu próprio para cachorro.','Passear e correr deixa o cachorro saudável.','Os filhotes dormem muito para crescer.'],
  ['Gato precisa de ração e água fresca sempre.','Gatos se limpam com a língua. Escovar o pelo ajuda!','Brincando, o gato treina como caçar.','Gatos podem dormir mais da metade do dia.'],
  ['Coelho come muito capim e feno. Cenoura, só um pouquinho!','Coelho não deve tomar banho. Basta escovar com carinho.','Coelhos adoram pular e correr.','Coelhos ficam mais ativos de manhãzinha e no fim da tarde.'],
- ['Hamster guarda comida nas bochechas!','Hamster não toma banho com água. Limpamos a casinha.','A rodinha é a academia do hamster.','Hamster dorme de dia e brinca de noite.']];
+ ['Hamster guarda comida nas bochechas!','Hamster não toma banho com água. Limpamos a casinha.','A rodinha é a academia do hamster.','Hamster dorme de dia e brinca de noite.'],
+ ['A coruja caça insetos e pequenos roedores.','A coruja arruma as próprias penas com o bico.','A coruja voa quase sem fazer barulho. Ela é um animal silvestre.','A maioria das corujas dorme de dia e acorda à noite.'],
+ ['O pavão come sementes, plantas e insetos.','O pavão cuida das penas com o bico.','O macho abre a cauda colorida para chamar a atenção da fêmea.','O pavão gosta de dormir em lugares altos.'],
+ ['Papagaio come frutas e sementes.','Muitos papagaios adoram um banho de chuva.','O papagaio consegue imitar palavras. Só se pode criar com autorização.','O papagaio dorme à noite, empoleirado.'],
+ ['O tucano adora frutas.','O bico grande ajuda o tucano a controlar o calor do corpo.','O tucano pula de galho em galho. Ele deve viver livre na natureza.','O tucano dorme com o bico nas costas e a cauda por cima.']];
 function bichinho(){
  if(dados.pet==null){
   mostrar('Escolha um bichinho para cuidar.',`<h1>Meu Bichinho</h1><h2>Quem você quer cuidar?</h2>${escolhas(BICHOS,'b')}`);
@@ -368,7 +410,7 @@ function bichinho(){
   aoFim();
  };
  const cuidar=i=>{barras[i]=3;tom([523,784]);falaAtual=LICOES[dados.pet][i];aviso('💡 '+falaAtual);
-  $('#pet').textContent=emoji+['🥣','🫧','⚽','💤'][i];depois(1200,()=>$('#pet').textContent=emoji);
+  $('#pet').innerHTML=emoji+['🥣','🫧','⚽','💤'][i];depois(1200,()=>$('#pet').innerHTML=emoji);
   if(barras.every(x=>x===3)){
    ganharEstrela();aviso('Seu bichinho está muito feliz! +1 ⭐');
    tela.querySelectorAll('[data-c]').forEach(x=>x.disabled=true);
@@ -601,6 +643,7 @@ const opcoesNum=r=>{const o=new Set([r]);while(o.size<3){const x=r+sorte(5)-2;if
 const fixas=l=>()=>mistura([...l]).slice(0,5).map(([fig,perg,ops,ensina])=>({fig,perg,ops,ensina}));
 const gerar=fn=>()=>Array.from({length:5},fn);
 const MATERIAS=[
+ ['🇬🇧','Inglês',fixas([['🐶','Como se diz cachorro em inglês?',['dog','cat','bird'],'Cachorro é dog.'],['🍎','Como se diz maçã em inglês?',['apple','banana','grape'],'Maçã é apple.'],['🔵','Como se diz azul em inglês?',['blue','red','green'],'Azul é blue.'],['🏠','Como se diz casa em inglês?',['house','horse','book'],'Casa é house.'],['📚','Como se diz livro em inglês?',['book','door','bag'],'Livro é book.'],['☀️','Como se diz sol em inglês?',['sun','moon','star'],'Sol é sun.'],['🦉','Como se diz coruja em inglês?',['owl','duck','frog'],'Coruja é owl.'],['💧','Como se diz água em inglês?',['water','milk','juice'],'Água é water.']])],
  ['🔤','Letras',gerar(()=>{
   const [fig,nome,certa,...outras]=mistura([['🐝','ABELHA','A'],['⚽','BOLA','B'],['🏠','CASA','C'],['🎲','DADO','D'],['🐘','ELEFANTE','E'],['🌸','FLOR','F'],['🐱','GATO','G'],['🐊','JACARÉ','J'],['🌙','LUA','L'],['🍎','MAÇÃ','M'],['🦆','PATO','P'],['🐸','SAPO','S'],['🚜','TRATOR','T'],['🍇','UVA','U'],['🐄','VACA','V']])[0];
   const erradas=mistura([...'ABCDEFGJLMPSTUV'].filter(l=>l!==certa)).slice(0,2);
@@ -907,6 +950,356 @@ function jogarFase(n){
  }
  window.salto={j,tecla,solidos,bolhas};
  requestAnimationFrame(quadro);
+}
+
+function confeitaria(){
+ pedido=null;
+ const clientes=VISITANTES;
+ mostrar('Confeitaria. Para quem é o bolo?',`
+  <div class="g pula">🧁</div><h1>Confeitaria</h1><h2>Para quem é o bolo?</h2>
+  <div class="grade">${clientes.map((v,i)=>{const ok=dados.estrelas>=v.min;return `<button data-i="${i}" ${ok?'':'disabled'}>
+   <span class="g">${ok?v.e:'🔒'}</span><span class="p">${ok?v.n:'com '+v.min+' ⭐'}</span></button>`}).join('')}</div>`);
+ tela.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+  pedido={v:clientes[b.dataset.i],erros:0,enfeites:[]};tom([659]);contar();
+ });
+}
+
+const cabecalho=passo=>`<div class="g">${pedido.v.e}</div><p class="p">${pedido.v.n} · passo ${passo} de 4</p>`;
+
+// 1. contar ingredientes
+function contar(){
+ const n=nivel(),itens=mistura([...INGREDIENTES]).slice(0,n===1?2:3);
+ const meta=itens.map(()=>2+sorte(n===1?3:n===2?5:7)),tem=itens.map(()=>0);
+ const texto=itens.map((it,i)=>`${meta[i]} ${it[1]}`).join(', ');
+ mostrar(`${pedido.v.f} Coloque na tigela: ${texto}.`,`${cabecalho(1)}
+  <div class="cartao"><p class="fala">“${pedido.v.f}”</p><h2>Coloque na tigela:</h2>
+  <div class="receita">${itens.map((it,i)=>`<span>${meta[i]} ${it[0]}</span>`).join('')}</div>
+  <div class="tigela" id="tigela"></div>
+  <div class="grade3">${itens.map((it,i)=>`<button data-i="${i}" class="g" aria-label="${it[1]}">${it[0]}</button>`).join('')}</div>
+  <p class="aviso" role="status"></p></div>
+  <button id="limpar">↩️ Esvaziar</button>
+  <button class="principal" id="pronto">Pronto! 🥣</button>`);
+ const desenha=()=>$('#tigela').textContent=itens.map((it,i)=>it[0].repeat(tem[i])).join(' ');
+ tela.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.i;if(tem[i]>=12)return;tem[i]++;tom([440+tem[i]*40]);desenha();
+ });
+ $('#limpar').onclick=()=>{tem.fill(0);desenha();$('.aviso').textContent=''};
+ $('#pronto').onclick=()=>{
+  const i=meta.findIndex((m,i)=>m!==tem[i]);
+  if(i<0)return certo('Muito bem! 🎉',massa);
+  errado(tem[i]<meta[i]?`Faltam ${itens[i][0]}. Vamos contar de novo?`:`Tem ${itens[i][0]} demais! Toque em esvaziar.`);
+ };
+}
+
+function massa(){
+ mostrar(ACOES.massa.titulo,`${cabecalho(1)}<div class="cartao"><h2>${ACOES.massa.titulo}</h2><div id="area"></div><p class="aviso" role="status"></p></div>`);
+ acao($('#area'),ACOES.massa,()=>certo('A massa ficou lisinha! 🥣',forno));
+}
+
+// 2. continha do forno
+function forno(){
+ const n=nivel();let a,b,op='+';
+ if(n===1){a=1+sorte(5);b=1+sorte(5)}
+ else if(n===2){op=sorte(2)?'+':'−';a=4+sorte(9);b=1+sorte(op==='+'?8:a-1)}
+ else{op=['+','−','×'][sorte(3)];if(op==='×'){a=2+sorte(4);b=2+sorte(4)}else{a=10+sorte(16);b=3+sorte(op==='+'?12:a-3)}}
+ const r=op==='+'?a+b:op==='−'?a-b:a*b;
+ const ops=new Set([r]);while(ops.size<3){const x=r+sorte(7)-3;if(x>=0)ops.add(x)}
+ const desenho=n>=3?'':op==='+'?'🧁'.repeat(a)+' + '+'🧁'.repeat(b):'🧁'.repeat(a-b)+'<span style="opacity:.3">'+'🧁'.repeat(b)+'</span>';
+ const dito=op==='+'?'mais':op==='−'?'menos':'vezes';
+ mostrar(`Para ligar o forno, quanto é ${a} ${dito} ${b}?`,`${cabecalho(2)}
+  <div class="cartao"><h2>Ligue o forno mágico! 🔥</h2><div class="conta">${a} ${op} ${b} = ?</div>
+  <div class="objetos">${desenho}</div>
+  <div class="grade3">${mistura([...ops]).map(x=>`<button data-v="${x}" class="conta">${x}</button>`).join('')}</div>
+  <p class="aviso" role="status"></p></div>`);
+ tela.querySelectorAll('[data-v]').forEach(bt=>bt.onclick=()=>{
+  if(+bt.dataset.v===r)return certo('O forno ligou! 🔥',palavra);
+  bt.disabled=true;errado('Quase! Tente outra vez.');
+ });
+}
+
+// 3. completar a palavra
+function palavra(){
+ const fontes=PALAVRAS.filter(p=>p[1].split('-').length<=(nivel()===1?3:5));
+ const [emoji,p]=fontes[sorte(fontes.length)],silabas=p.split('-'),k=sorte(silabas.length),falta=silabas[k];
+ const todas=[...new Set(PALAVRAS.flatMap(x=>x[1].split('-')))].filter(s=>s!==falta&&s.length===falta.length);
+ const ops=mistura([falta,...mistura(todas).slice(0,2)]);
+ const mostra=r=>silabas.map((s,i)=>i===k?`<b>${r}</b>`:s).join('');
+ mostrar(`Qual pedacinho falta na palavra ${silabas.join('').toLowerCase()}?`,`${cabecalho(3)}
+  <div class="cartao"><h2>Complete a palavra mágica ✨</h2><div class="g">${emoji}</div>
+  <div class="palavra" id="pal">${mostra('__')}</div>
+  <div class="grade3">${ops.map(s=>`<button data-s="${s}">${s}</button>`).join('')}</div>
+  <p class="aviso" role="status"></p></div>`);
+ tela.querySelectorAll('[data-s]').forEach(bt=>bt.onclick=()=>{
+  if(bt.dataset.s===falta){$('#pal').innerHTML=mostra(falta);return certo('Você leu certinho! 📖',enfeitar)}
+  bt.disabled=true;errado('Fale a palavra bem devagar…');
+ });
+}
+
+// 4. enfeitar
+const COBERTURAS=['#ff8fbd','#b98ae8','#7a4a2b','#ffd966','#8fd3c1'];
+function enfeitar(){
+ let atual=ENFEITES[0][0];
+ mostrar('Agora enfeite o bolo do seu jeito. Escolha um enfeite e toque no bolo.',`${cabecalho(4)}
+  <div class="cartao"><h2>Enfeite o bolo! 🎨</h2>
+  <div id="bolo"><svg viewBox="0 0 280 250" aria-label="Bolo">
+   <ellipse cx="140" cy="220" rx="132" ry="24" fill="#d9cdea"/>
+   <path d="M30 110v95c0 40 220 40 220 0v-95z" fill="#f6c98a"/>
+   <path d="M30 155c0 40 220 40 220 0v14c0 40-220 40-220 0z" fill="#fff3d8"/>
+   <path class="cob" d="M30 110v22q14 30 30 8t34 14q18 26 34 2t36 4q18 20 32-4t30-2q20 8 24-22v-22z" fill="${COBERTURAS[0]}"/>
+   <ellipse class="cob" cx="140" cy="110" rx="110" ry="42" fill="${COBERTURAS[0]}"/>
+   <ellipse cx="140" cy="107" rx="96" ry="32" fill="#fff" opacity=".18"/>
+  </svg></div>
+  <p class="p">Cobertura</p>
+  <p>${COBERTURAS.map(c=>`<button data-c="${c}" aria-label="Cor da cobertura" style="background:${c};width:52px"></button>`).join(' ')}</p>
+  <p class="p">Enfeites (mais ⭐ liberam mais)</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${ENFEITES.map(([e,m])=>dados.estrelas>=m?`<button data-e="${e}" style="font-size:1.8rem">${e}</button>`:`<button disabled>🔒<span class="p">${m}⭐</span></button>`).join('')}</div></div>
+  <button id="desfaz">↩️ Tirar o último</button>
+  <button class="principal" id="entregar">Entregar o bolo 🎁</button>`);
+ const bolo=$('#bolo'),marcar=()=>tela.querySelectorAll('[data-e]').forEach(b=>b.classList.toggle('sel',b.dataset.e===atual));
+ marcar();
+ tela.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{atual=b.dataset.e;marcar()});
+ tela.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{bolo.querySelectorAll('.cob').forEach(x=>x.setAttribute('fill',b.dataset.c));tom([587])});
+ bolo.onclick=ev=>{
+  if(pedido.enfeites.length>=40)return;
+  const r=bolo.getBoundingClientRect(),s=document.createElement('span');
+  s.textContent=atual;s.style.left=(ev.clientX-r.left)+'px';s.style.top=(ev.clientY-r.top)+'px';
+  bolo.append(s);pedido.enfeites.push(s);tom([880]);
+ };
+ $('#desfaz').onclick=()=>pedido.enfeites.pop()?.remove();
+ $('#entregar').onclick=entregar;
+}
+
+function entregar(){
+ const ganhou=pedido.erros===0?3:pedido.erros<=2?2:1,antes=dados.estrelas,boloPronto=$('#bolo');
+ dados.estrelas+=ganhou;dados.bolos++;salvar();
+ const novos=[...VISITANTES.filter(v=>v.min>antes&&v.min<=dados.estrelas).map(v=>v.e),...ENFEITES.filter(([,m])=>m>antes&&m<=dados.estrelas).map(([e])=>e)];
+ mostrar(`Que delícia! Muito obrigado, ${dados.nome}! Você ganhou ${ganhou===1?'uma estrela':ganhou+' estrelas'}.`,`
+  <div class="g pula">${pedido.v.e}💕</div>
+  <div class="cartao"><h2 id="obrigado"></h2><div id="vitrine"></div><div class="g">${'⭐'.repeat(ganhou)}</div>
+  ${novos.length?`<h2>Novidade liberada!</h2><div class="g">${novos.join(' ')}</div>`:''}</div>
+  <button class="principal" id="outro">Fazer outro bolo 🧁</button>`);
+ $('#obrigado').textContent=`Que delícia! Obrigado, ${dados.nome}!`;
+ boloPronto.onclick=null;$('#vitrine').append(boloPronto);
+ tom([523,659,784,1047]);
+ $('#outro').onclick=confeitaria;
+}
+
+function vestir(){
+ const ABAS=[['camisa','👕 Camisa'],['calca','👖 Calça'],['sapato','👟 Tênis'],['cabelo','💇 Cabelo'],['enfeite','🧢 Boné'],['oculos','👓 Óculos'],['pintura','🎨 Pintura']];
+ let aba='camisa';
+ mostrar('Meu visual. Escolha o que quer mudar.',`<h1>Meu visual</h1><div class="cartao"><div id="espelho"></div><div id="abas" class="chips">${ABAS.map(([k,n])=>`<button data-a="${k}">${n}</button>`).join('')}</div><div id="opcoes" class="chips"></div></div>
+  <button class="principal" id="desfile">Mostrar o visual ✨</button>`);
+ const pintar=()=>{
+  $('#espelho').innerHTML=boneca('');
+  tela.querySelectorAll('[data-a]').forEach(b=>b.classList.toggle('sel',b.dataset.a===aba));
+  $('#opcoes').innerHTML=VISUAL[aba].map((o,i)=>`<button data-o2="${i}" class="${visual()[aba]===i?'sel':''}" ${o.startsWith('#')?`style="background:${o};width:52px" aria-label="cor ${i+1}"`:''}>${o.startsWith('#')?'':o||'Sem'}</button>`).join('');
+  tela.querySelectorAll('[data-o2]').forEach(b=>b.onclick=()=>{dados.visual={...visual(),[aba]:+b.dataset.o2};salvar();tom([587,784]);pintar()});
+ };
+ tela.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{aba=b.dataset.a;pintar()});
+ pintar();
+ $('#desfile').onclick=()=>{const b=$('#espelho .boneca');b.classList.remove('gira');void b.getBoundingClientRect();b.classList.add('gira');tom([523,659,784,1047]);window.scrollTo(0,0)};
+}
+// Memória: achar as duas figuras iguais
+function memoria(){
+ mostrar('Memória. Ache as duas figuras iguais.','<h1>Memória</h1><h2>Ache os pares</h2><div class="grade"><button data-q="4"><span class="g">🙂</span><span class="p">4 pares</span></button><button data-q="6"><span class="g">🤩</span><span class="p">6 pares</span></button></div>');
+ tela.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>mesa(+b.dataset.q));
+}
+function mesa(n){
+ const pares=mistura([['⚽'],['🏎️'],['🚲'],['🛹'],['🚀'],['🦖'],['🦁'],['🏆'],['🚒'],['🐯']]).slice(0,n);
+ const cartas=mistura(pares.flatMap(([f],k)=>[{v:f,k},{v:f,k}]));
+ mostrar('Vire duas cartas e ache o par.',`<h1>Memória</h1><div class="cartao"><div class="mesa">${cartas.map((c,i)=>`<button data-m="${i}" data-par="${c.k}">❔</button>`).join('')}</div><p class="aviso" role="status"></p></div>`);
+ let aberta=null,travado=false,feitos=0;
+ tela.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+  const c=cartas[b.dataset.m];
+  if(travado||b===aberta||b.classList.contains('achada'))return;
+  b.textContent=c.v;tom([600]);
+  if(!aberta){aberta=b;return}
+  const outra=aberta;aberta=null;
+  if(cartas[outra.dataset.m].k===c.k){
+   b.classList.add('achada');outra.classList.add('achada');tom([784,1047]);
+   if(++feitos===n){ganharEstrela();aviso('Você achou todos! +1 ⭐');explicar('Treinar a memória ajuda a aprender as letras e os números.',()=>memoria())}
+  }else{travado=true;depois(900,()=>{b.textContent=outra.textContent='❔';travado=false})}
+ });
+}
+// Detetive: usar as pistas para descobrir quem comeu o bolo
+function detetive(){
+ const itens=[['🎩','chapéu'],['👓','óculos']];
+ const nomes=mistura([['🐵','Macaco'],['🦊','Raposa'],['🐼','Panda'],['🐸','Sapo'],['🐯','Tigre'],['🐨','Coala'],['🐧','Pinguim'],['🐴','Cavalo']]).slice(0,4);
+ const jeitos=mistura([0,1,2,3]);
+ const tem=(s,k)=>!!(jeitos[s]>>k&1),culpado=sorte(4);
+ mostrar('Alguém escondeu a bola! Leia as pistas e descubra quem foi.',`<h1>Detetive</h1><div class="cartao"><h2>Quem escondeu a bola? ⚽</h2><ul class="pistas">${itens.map(([e,n],k)=>`<li>Quem escondeu a bola ${tem(culpado,k)?'':'<b>NÃO</b> '}usa ${n} ${e}</li>`).join('')}</ul>
+  <div class="grade3">${nomes.map(([e,n],i)=>`<button data-o="${i}"><span class="g">${e}</span><span class="p">${n}</span><span class="usa">${itens.filter((_,k)=>tem(i,k)).map(x=>x[0]).join('')||'—'}</span></button>`).join('')}</div><p class="aviso" role="status"></p></div>`);
+ tela.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+  if(+b.dataset.o!==culpado){b.disabled=true;tom([220]);return aviso('Não foi. Olhe as duas pistas de novo.','var(--rosa)')}
+  tela.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);ganharEstrela();aviso(`Foi ${nomes[culpado][1]}! Caso resolvido. +1 ⭐`);
+  explicar('Detetive compara as pistas e elimina quem não combina.',detetive);
+ });
+}
+function palavras(){
+ const [fig,palavra]=mistura([['⚽','BOLA'],['🚗','CARRO'],['🥅','GOL'],['🚲','BIKE'],['🦁','LEAO'],['🐱','GATO'],['🦖','DINO'],['🛞','RODA'],['🏠','CASA'],['🌙','LUA']])[0];
+ const letras=mistura([...palavra]);let k=0;
+ mostrar('Que palavra é esta? Toque nas letras na ordem certa.',`<h1>Monte a palavra</h1><div class="cartao"><div class="g">${fig}</div><div class="modelo-palavra">${palavra}</div><div class="palavra" id="pal">${'_ '.repeat(palavra.length)}</div>
+  <div class="chips">${letras.map(l=>`<button data-l2="${l}">${l}</button>`).join('')}</div><p class="aviso" role="status"></p></div>`);
+ tela.querySelectorAll('[data-l2]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.l2!==palavra[k]){tom([220]);return aviso('Fale a palavra devagar e tente outra letra.','var(--rosa)')}
+  b.disabled=true;k++;tom([500+k*50]);$('#pal').textContent=palavra.slice(0,k)+' _'.repeat(palavra.length-k);aviso('');
+  if(k===palavra.length){ganharEstrela();aviso('Palavra completa! +1 ⭐');explicar(`${palavra} tem ${palavra.length} letras.`,palavras)}
+ });
+}
+function slime(){
+ const TINTA={vermelho:'#e53950',amarelo:'#ffd633',azul:'#3d6fe0'},MISTURA={'amarelo+vermelho':['laranja','#ff8a3d'],'amarelo+azul':['verde','#4cbb5f'],'azul+vermelho':['roxo','#8e55c9']};
+ const escolha=[];
+ mostrar('Laboratório. Escolha duas cores e descubra a cor do slime.',`<h1>Laboratório de slime</h1><div class="cartao"><h2>Escolha 2 cores</h2><div class="grade3">${Object.entries(TINTA).map(([n,c])=>`<button data-c2="${n}" style="background:${c}"><span class="p" style="color:#fff">${n}</span></button>`).join('')}</div><div id="area"></div><p class="aviso" role="status"></p></div>`);
+ tela.querySelectorAll('[data-c2]').forEach(b=>b.onclick=()=>{
+  escolha.push(b.dataset.c2);b.disabled=true;tom([600]);
+  if(escolha.length<2)return;
+  tela.querySelectorAll('[data-c2]').forEach(x=>x.disabled=true);
+  const chave=[...escolha].sort((a,z)=>['amarelo','azul','vermelho'].indexOf(a)-['amarelo','azul','vermelho'].indexOf(z)).join('+');
+  const [nome,cor]=MISTURA[chave]||MISTURA[chave.split('+').reverse().join('+')];
+  acao($('#area'),{titulo:'Mexa bem o slime.',ferr:'🥄',som:'mexer',fundo:`<span class="fundo"><i class="gosma" style="background:${cor}"></i></span>`,alvo:'✨',pos:[[35,45],[50,35],[65,45],[40,62],[60,62],[50,50]],n:6,bolha:'🫧'},()=>{
+   ganharEstrela();aviso(`Seu slime ficou ${nome}! +1 ⭐`);
+   explicar(`Duas cores primárias misturadas formam uma cor secundária: ${escolha[0]} com ${escolha[1]} dá ${nome}. Slime de verdade, só com um adulto.`,slime);
+  });
+ });
+}
+
+// Minha família: as fotos são escolhidas no celular e ficam só nele (nada é enviado)
+const semHtml=t=>String(t||'').replace(/[<>&"'`]/g,'').trim().slice(0,16);
+function banco(modo,acao){
+ return new Promise((ok,erro)=>{
+  const p=indexedDB.open('familia-'+CHAVE,1);
+  p.onupgradeneeded=()=>p.result.createObjectStore('fotos',{keyPath:'id'});
+  p.onerror=()=>erro(p.error);
+  p.onsuccess=()=>{const db=p.result,t=db.transaction('fotos',modo),r=acao(t.objectStore('fotos'));
+   t.oncomplete=()=>{db.close();ok(r.result)};t.onabort=t.onerror=()=>{db.close();erro(t.error)}};
+ });
+}
+// corta em quadrado, um pouco mais para cima, onde costumam estar os rostos
+async function prepararFoto(arquivo){
+ const url=URL.createObjectURL(arquivo);
+ try{
+  const im=new Image();im.src=url;await im.decode();
+  const l=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=600;
+  c.getContext('2d').drawImage(im,(im.width-l)/2,(im.height-l)*.3,l,l,0,0,600,600);
+  return c.toDataURL('image/jpeg',.82);
+ }finally{URL.revokeObjectURL(url)}
+}
+async function familia(){
+ pedido=null;
+ mostrar('Minha família.','<h1>Minha família</h1><p class="aviso" role="status">Abrindo…</p>');
+ const v=vez;let fotos=[];
+ try{fotos=await banco('readonly',s=>s.getAll())}catch(e){if(v===vez)aviso('Este aparelho não deixou guardar fotos.','var(--rosa)');return}
+ if(v!==vez)return;
+ const nomes=new Set(fotos.map(f=>f.nome).filter(Boolean));
+ mostrar('Minha família. Escolha uma brincadeira ou toque em uma foto.',`<h1>Minha família 💖</h1>
+  ${fotos.length?`<div class="grade3">${fotos.map((f,i)=>`<button data-foto="${i}" class="retrato"><img src="${f.img}" alt=""><span class="p">${semHtml(f.nome)||'✏️ nome'}</span></button>`).join('')}</div>
+  <div class="grade" style="margin-top:12px"><button data-b="quebra"><span class="g">🧩</span><span class="p">Quebra-cabeça</span></button><button data-b="pintar"><span class="g">🖍️</span><span class="p">Pintar</span></button>
+  <button data-b="memoria" ${fotos.length<2?'disabled':''}><span class="g">🃏</span><span class="p">Memória</span></button><button data-b="quem" ${nomes.size<2?'disabled':''}><span class="g">❓</span><span class="p">Quem é?</span></button></div>`:'<div class="g">👨‍👩‍👧‍👦</div><p class="fala">Peça para um adulto colocar as fotos da família.</p>'}
+  <div class="cartao" style="margin-top:12px"><p class="p">Para o adulto: as fotos ficam só neste celular. Coloque um nome em cada uma para liberar o "Quem é?".</p>
+  <label class="principal botao-foto">➕ Adicionar fotos<input type="file" id="fotos" accept="image/*" multiple hidden></label><p class="aviso" role="status"></p></div>`);
+ $('#fotos').onchange=async e=>{
+  const lista=[...e.target.files].slice(0,Math.max(0,24-fotos.length));
+  if(!lista.length)return aviso('Já são 24 fotos. Apague uma para pôr outra.','var(--rosa)');
+  aviso('Guardando…');let falhou=0,k=0;
+  for(const a of lista){try{const img=await prepararFoto(a);await banco('readwrite',s=>s.put({id:Date.now()+'-'+k++,nome:'',img}))}catch(err){falhou++}}
+  await familia();if(falhou)aviso(`${falhou} foto(s) não puderam ser guardadas.`,'var(--rosa)');
+ };
+ tela.querySelectorAll('[data-foto]').forEach(b=>b.onclick=()=>verFoto(fotos[b.dataset.foto]));
+ const umaFoto=(titulo,fn)=>{
+  mostrar(titulo,`<h1>${titulo}</h1><div class="grade3">${fotos.map((f,i)=>`<button data-uma="${i}" class="retrato"><img src="${f.img}" alt=""></button>`).join('')}</div>`);
+  tela.querySelectorAll('[data-uma]').forEach(b=>b.onclick=()=>fn(fotos[b.dataset.uma]));
+ };
+ const acoes={quebra:()=>umaFoto('Qual foto vamos montar?',montarFoto),pintar:()=>umaFoto('Qual foto vamos pintar?',pintarFoto),memoria:()=>memoriaFamilia(fotos),quem:()=>quemE(fotos)};
+ tela.querySelectorAll('[data-b]').forEach(b=>b.onclick=acoes[b.dataset.b]);
+}
+function verFoto(f){
+ mostrar('Olha a foto!',`<div class="cartao"><img class="grande" src="${f.img}" alt=""><p class="p">Nome (para o adulto escrever)</p><input id="nomef" maxlength="16" autocomplete="off">
+  <button class="principal" id="guardaf">Guardar</button></div><button id="apagaf">🗑️ Apagar esta foto</button>`);
+ $('#nomef').value=f.nome||'';
+ $('#guardaf').onclick=async()=>{await banco('readwrite',s=>s.put({...f,nome:semHtml($('#nomef').value)}));familia()};
+ let certeza=false;
+ $('#apagaf').onclick=async()=>{if(!certeza){certeza=true;$('#apagaf').textContent='Toque de novo para apagar';return}await banco('readwrite',s=>s.delete(f.id));familia()};
+}
+function montarFoto(f){
+ mostrar('Quantas peças?','<h1>Quantas peças?</h1><div class="grade3"><button data-n="2" class="conta">4</button><button data-n="3" class="conta">9</button><button data-n="4" class="conta">16</button></div>');
+ tela.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
+  const n=+b.dataset.n,ordem=[...Array(n*n).keys()];
+  do mistura(ordem);while(ordem.every((v,i)=>v===i));
+  let primeira=null;
+  mostrar('Toque em duas peças para trocar de lugar.',`<div class="cartao"><h2>Monte a foto</h2><div class="quadro" style="grid-template-columns:repeat(${n},1fr)">${ordem.map((_,i)=>`<button data-p="${i}" aria-label="peça ${i+1}"></button>`).join('')}</div>
+   <p class="p" style="margin-top:10px">Modelo</p><img class="modelo" src="${f.img}" alt=""><p class="aviso" role="status"></p></div><button id="voltar">⬅️ Família</button>`);
+  const bs=[...tela.querySelectorAll('[data-p]')];
+  const pintar=()=>bs.forEach((x,i)=>{const v=ordem[i];x.style.backgroundImage=`url("${f.img}")`;x.style.backgroundSize=`${n*100}%`;
+   x.style.backgroundPosition=`${(v%n)*100/(n-1)}% ${Math.floor(v/n)*100/(n-1)}%`;x.classList.toggle('sel',i===primeira);x.classList.toggle('certa',v===i)});
+  pintar();
+  bs.forEach((x,i)=>x.onclick=()=>{
+   if(ordem[i]===i)return tom([990]);
+   if(primeira===null){primeira=i;tom([500]);return pintar()}
+   [ordem[primeira],ordem[i]]=[ordem[i],ordem[primeira]];primeira=null;tom([660]);pintar();
+   if(ordem.every((v,k)=>v===k)){bs.forEach(y=>y.disabled=true);$('.quadro').classList.add('pronto');ganharEstrela();aviso('Você montou! +1 ⭐')}
+  });
+  $('#voltar').onclick=familia;
+ });
+}
+// a foto vira contorno, e a tinta entra sem apagar os traços
+function contorno(ctx,img){
+ const L=600;ctx.filter='blur(1.4px)';ctx.drawImage(img,0,0,L,L);ctx.filter='none';
+ const px=ctx.getImageData(0,0,L,L),d=px.data,cinza=new Float32Array(L*L);
+ for(let i=0;i<L*L;i++)cinza[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+ for(let y=0;y<L;y++)for(let x=0;x<L;x++){
+  const i=y*L+x;let v=255;
+  if(x>0&&y>0&&x<L-1&&y<L-1){
+   const gx=cinza[i-L+1]+2*cinza[i+1]+cinza[i+L+1]-cinza[i-L-1]-2*cinza[i-1]-cinza[i+L-1];
+   const gy=cinza[i+L-1]+2*cinza[i+L]+cinza[i+L+1]-cinza[i-L-1]-2*cinza[i-L]-cinza[i-L+1];
+   const borda=Math.hypot(gx,gy);v=borda>55?Math.max(30,190-borda):255;
+  }
+  d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255;
+ }
+ ctx.putImageData(px,0,0);
+}
+async function pintarFoto(f){
+ mostrar('Passe o dedo para pintar a foto.',`<div class="cartao"><canvas class="folha" id="fotop" width="600" height="600"></canvas>${paleta()}</div>
+  <button id="voltar">⬅️ Família</button> <button id="apagar">🧽 Limpar</button>`);
+ const v=vez,cv=$('#fotop'),x=cv.getContext('2d',{willReadFrequently:true}),img=new Image();img.src=f.img;
+ $('#voltar').onclick=familia;ligarPaleta();
+ await img.decode();if(v!==vez)return;
+ contorno(x,img);
+ const base=x.getImageData(0,0,600,600);
+ let antes=null,dedo=null;
+ const ponto=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]};
+ const traco=(a,b)=>{x.globalCompositeOperation=tinta==='#ffffff'?'source-over':'multiply';x.strokeStyle=tinta;x.lineWidth=30;x.lineCap='round';x.beginPath();x.moveTo(...a);x.lineTo(b[0]+.1,b[1]);x.stroke()};
+ cv.onpointerdown=e=>{if(dedo!==null)return;dedo=e.pointerId;cv.setPointerCapture(dedo);antes=ponto(e);traco(antes,antes)};
+ cv.onpointermove=e=>{if(e.pointerId!==dedo)return;const p=ponto(e);traco(antes,p);antes=p};
+ cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===dedo)dedo=null};
+ $('#apagar').onclick=()=>x.putImageData(base,0,0);
+}
+function memoriaFamilia(fotos){
+ const pares=mistura([...fotos]).slice(0,6),n=pares.length;
+ const cartas=mistura(pares.flatMap((f,k)=>[{f,k},{f,k}]));
+ mostrar('Vire duas cartas e ache as fotos iguais.',`<h1>Memória da família</h1><div class="cartao"><div class="mesa">${cartas.map((c,i)=>`<button data-m="${i}" data-par="${c.k}">❔</button>`).join('')}</div><p class="aviso" role="status"></p></div><button id="voltar">⬅️ Família</button>`);
+ let aberta=null,travado=false,feitos=0;
+ tela.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+  const c=cartas[b.dataset.m];
+  if(travado||b===aberta||b.classList.contains('achada'))return;
+  b.innerHTML=`<img src="${c.f.img}" alt="">`;tom([600]);
+  if(!aberta){aberta=b;return}
+  const outra=aberta;aberta=null;
+  if(cartas[outra.dataset.m].k===c.k){b.classList.add('achada');outra.classList.add('achada');tom([784,1047]);if(++feitos===n){ganharEstrela();aviso('Você achou todos! +1 ⭐')}}
+  else{travado=true;depois(1000,()=>{b.textContent=outra.textContent='❔';travado=false})}
+ });
+ $('#voltar').onclick=familia;
+}
+function quemE(fotos){
+ const comNome=fotos.filter(f=>f.nome),certa=comNome[sorte(comNome.length)];
+ const outros=mistura([...new Set(comNome.map(f=>f.nome))].filter(n=>n!==certa.nome)).slice(0,2);
+ const ops=mistura([certa.nome,...outros]).map(semHtml);
+ mostrar('Quem é essa pessoa?',`<div class="cartao"><img class="grande" src="${certa.img}" alt=""><h2>Quem é?</h2><div class="grade3">${ops.map((n,i)=>`<button data-o="${i}">${n}</button>`).join('')}</div><p class="aviso" role="status"></p></div><button id="voltar">⬅️ Família</button>`);
+ tela.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+  if(ops[+b.dataset.o]!==semHtml(certa.nome)){b.disabled=true;tom([220]);return aviso('Olhe de novo…','var(--rosa)')}
+  tela.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);tom([523,784]);ganharEstrela();aviso(`Isso! ${semHtml(certa.nome)} começa com ${semHtml(certa.nome)[0].toUpperCase()}. +1 ⭐`);
+  depois(2200,()=>quemE(fotos));
+ });
+ $('#voltar').onclick=familia;
 }
 
 // Estúdio de música: os sons são criados na hora, sem arquivos
