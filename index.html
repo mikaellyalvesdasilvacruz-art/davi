@@ -207,6 +207,8 @@ body.noite .grade button{background:#2c2c5e;color:#fff}body.noite .grade button 
  <span><button id="ouvir" aria-label="Ouvir">🗣️</button> <button id="som" aria-label="Som">🔊</button></span>
 </header>
 <main id="tela"></main>
+<script src="personagens.js"></script>
+<script src="cantinho.js"></script>
 <script>
 const CHAVE='jogo-davi';
 let dados={nome:'',estrelas:0,bolos:0,mudo:false};
@@ -818,7 +820,8 @@ function inicio(){
   ['🎨','Ateliê',atelie],['🧩','Quebra-cabeça',quebra],['👨‍⚕️','Profissões',profissoes],['📚','Escolinha',escolinha],['🐶','Meu Bichinho',bichinho],['🎵','Música',musica]];
  mostrar(`Olá, ${dados.nome}! Onde vamos brincar?`,`
   ${viva()}<h1 id="titulo"></h1><h2>Onde vamos brincar?</h2>
-  <button id="turma" class="turma">${JEITOS.map((_,i)=>crianca(i)).join('')}<span class="p">A turma</span></button>
+  ${botaoCantinho()}
+   <button id="turma" class="turma">${JEITOS.map((_,i)=>crianca(i)).join('')}<span class="p">A turma</span></button>
   <div class="grade menu">${JOGOS.map(([e,n],i)=>`<button data-j="${i}"><span class="g">${e}</span><span class="p">${n}</span></button>`).join('')}</div>
   <p style="margin-top:12px"><button id="voz">🗣️ Escolher a voz</button></p>`);
  $('#titulo').textContent=dados.nome;
