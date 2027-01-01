@@ -543,8 +543,9 @@ const PRIMOS=[
  {quem:'Bebê',pele:'#c98d66',cabelo:'#2e1c14',tipo:'bebe',roupa:'vestido',cor:'#ffffff',cor2:'#e7e2f5',sapato:'#c98d66'},
  {quem:'Prima de lilás',pele:'#f3c9a8',cabelo:'#c9803f',tipo:'longo',roupa:'vestido',cor:'#b9a0e8',cor2:'#a8e6c8',sapato:'#f6d7c3',listras:true}];
 function corpoPrimo(k,colorida=true){return `<g transform="translate(22.5 0) scale(.775)">${FIG.emPe(DE_PRIMO[k],{colorida})}</g>`}
-const primo=(k,classe='')=>`<svg class="primo ${classe}" style="animation-delay:${k*.15}s" viewBox="25 0 150 310" role="img" aria-label="${PRIMOS[k].quem}">${corpoPrimo(k)}</svg>`;
-const nomePrimo=k=>semSinais(dados.primos?.[k]||'')||PRIMOS[k].quem;
+const primo=(k,classe='')=>`<svg class="primo ${classe}" style="animation-delay:${k*.15}s" viewBox="25 0 150 310" role="img" aria-label="${nomePrimo(k)}">${corpoPrimo(k)}</svg>`;
+const NOMES=['Malu','Davi','Ana','Laura','Miguel','Arthur','Liz'];
+const nomePrimo=k=>NOMES[DE_PRIMO[k]];
 // A turma: as 7 crianças animadas, cada uma com o seu jeito, roupas para trocar e uma brincadeira
 const NIVEL_TURMA={"meta": 3, "ritmo": 1700, "bagunca": 6, "leao": 5, "troco": false, "passos": 8};
 const JEITOS=[
@@ -555,7 +556,7 @@ const JEITOS=[
  {pele:'#c6875c',fio:'#2e1c14',cabelo:'enrolado',humor:'⚡',rapido:true,r:[1,6,2],jeito:'o mais agitado da turma',brinca:['🧸','Arrumar a bagunça']},
  {pele:'#dca47c',fio:'#5a3a24',cabelo:'curto',humor:'🎮',r:[1,2,5],jeito:'fã de jogos e aventuras',brinca:['🦁','Aventura na selva']},
  {pele:'#c98d66',fio:'#2e1c14',cabelo:'bebe',humor:'🍼',bebe:true,r:[0,7,3],jeito:'o bebê que todo mundo ama mimar',brinca:['🍼','Engatinhar']}];
-const nomeDa=i=>i<3?['Malu','Davi','Ana'][i]:nomePrimo(CRIANCAS[i][0]);
+const nomeDa=i=>NOMES[i];
 // O guarda-roupa: meninas e meninos têm roupas, cores e acessórios diferentes; maquiagem só para as meninas
 const MENINA=i=>i===0||i===2||i===3||i===6;
 const ROUPAS={menina:[[0,'Da foto'],[1,'👗 Vestido'],[7,'Saia'],[2,'Short'],[3,'Calça'],[4,'Macacão'],[5,'Pijama'],[6,'Heroína']],
@@ -578,15 +579,8 @@ function crianca(i,classe=''){
 }
 function verTurma(){
  mostrar('Esta é a nossa turma! Toque em alguém para brincar.',`<h1>A turma</h1>
-  <div class="grade turma7">${JEITOS.map((_,i)=>`<button data-k="${i}">${crianca(i)}<span class="p">${nomeDa(i)}</span></button>`).join('')}</div>
-  <p style="margin-top:12px"><button id="nomes">✏️ Colocar os nomes</button></p><div id="campos"></div>`);
+  <div class="grade turma7">${JEITOS.map((_,i)=>`<button data-k="${i}">${crianca(i)}<span class="p">${nomeDa(i)}</span></button>`).join('')}</div>`);
  tela.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{tom([523,659,784]);amigo(+b.dataset.k)});
- $('#nomes').onclick=()=>{
-  $('#campos').innerHTML=`<div class="cartao"><p class="p">Para o adulto: os nomes ficam guardados só neste aparelho.</p>${PRIMOS.map((x,k)=>`<p class="p" style="margin-top:8px">${x.quem}</p><input data-in="${k}" maxlength="14" autocomplete="off">`).join('')}<button class="principal" id="guarda">Guardar</button></div>`;
-  tela.querySelectorAll('[data-in]').forEach(i=>i.value=dados.primos?.[i.dataset.in]||'');
-  $('#guarda').onclick=()=>{dados.primos={};tela.querySelectorAll('[data-in]').forEach(i=>{if(i.value.trim())dados.primos[i.dataset.in]=i.value.trim()});salvar();verTurma()};
-  $('#campos').scrollIntoView();
- };
 }
 function amigo(i){
  const x=JEITOS[i],[e,nome]=x.brinca;
@@ -2148,11 +2142,18 @@ const ADULTOS={
 const CRIANCAS=[[1,['sulinha','mika'],'a',['👑','é a princesa sensível e amorosa']],['eu',['nemo','jo'],'o',['🧠','é cheio de mimos e muito inteligente']],[5,['jociel','liliane'],'a',['🦉','gosta de coruja']],[0,['lucas','josilene'],'a',['💪','é obstinada e não desiste do que quer']],[2,['lucas','josilene'],'o',['⚡','é o mais agitado da turma, cheio de energia']],[3,['zezim','tati'],'o',['🎮','gosta da Patrulha Canina e de jogos']],[4,['lucas','josilene'],'a',['🍼','é o bebê que todo mundo ama mimar']]];
 // no jogo de cada um, os próprios pais aparecem como mamãe e papai
 const MEUS={nemo:['Papai','pai'],jo:['Mamãe','mae']};
+// crianca: 0 Malu, 1 Davi, 2 Ana, 3 Laura, 4 Miguel, 5 Arthur, 6 Liz
+function nomeAdulto(crianca,id){
+ const [nome,,g]=ADULTOS[id];
+ if(!CRIANCAS[crianca][1].includes(id))return nome; // tios e avós
+ const t=g==='a'?'Mamãe':'Papai';
+ return crianca===0?`${t} ${nome.replace(/^Tia /,'')}`:t; // a Malu tem duas mamães
+}
 function pessoas(){
  const adultos=Object.entries(ADULTOS).map(([id,[nome,of,g,o]])=>{
   const meu=MEUS[id];
-  return{id,nome:meu?meu[0]:nome,of,g,svg:`<svg class="parente" viewBox="0 0 100 260">${meu&&meu[1]?corpoAdulto(meu[1]):gente(o)+(o.lenco?'<path d="M29 24q21-12 42 0l-2 8q-19-10-38 0ZM50 14L32 2l4 16ZM50 14L68 2l-4 16Z" fill="#d6263f"/>':'')+(o.bigode?`<path d="M38 50q12-7 24 0l-2 4q-10-4-20 0Z" fill="${o.cabelo}"/>`:'')}</svg>`}});
- const criancas=CRIANCAS.map(([q,pais,g,gosto],i)=>({id:'c'+i,gosto,nome:q==='eu'?semSinais(dados.nome):nomePrimo(q),pais,g,crianca:true,
+  return{id,nome:nomeAdulto(EU,id),of,g,svg:`<svg class="parente" viewBox="0 0 100 260">${meu&&meu[1]?corpoAdulto(meu[1]):gente(o)+(o.lenco?'<path d="M29 24q21-12 42 0l-2 8q-19-10-38 0ZM50 14L32 2l4 16ZM50 14L68 2l-4 16Z" fill="#d6263f"/>':'')+(o.bigode?`<path d="M38 50q12-7 24 0l-2 4q-10-4-20 0Z" fill="${o.cabelo}"/>`:'')}</svg>`}});
+ const criancas=CRIANCAS.map(([q,pais,g,gosto],i)=>({id:'c'+i,gosto,nome:NOMES[i],pais,g,crianca:true,
   svg:q==='eu'?`<svg class="parente" viewBox="50 10 200 400">${corpoMalu(true)}</svg>`:`<svg class="parente" viewBox="30 0 150 310">${corpoPrimo(q)}</svg>`}));
  return[...adultos,...criancas];
 }
